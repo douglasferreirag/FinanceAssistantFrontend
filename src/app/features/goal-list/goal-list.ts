@@ -5,7 +5,7 @@ import { NavigationService } from '../../services/NavigationService.js';
 import { Footer } from "../../layouts/footer/footer.js";
 import { GoalListBody } from "../../layouts/bodies/goal-list-body/goal-list-body.js";
 import { GoalListHeader } from '../../layouts/headers/goal-list-header/goal-list-header.js';
-import { GoalResponse } from '../../dtos/responses/goal-response.js';
+import { GoalResponse } from '../../dtos/app/responses/goal-response.js';
 
 
 

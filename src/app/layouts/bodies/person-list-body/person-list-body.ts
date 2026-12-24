@@ -2,7 +2,7 @@ import { Component, Input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatCardModule } from '@angular/material/card';
 import { MatTableModule } from '@angular/material/table';
-import { PersonResponse } from '../../../dtos/responses/person-response.js';
+import { PersonResponse } from '../../../dtos/app/responses/person-response.js';
 
 @Component({
   selector: 'app-person-list-body',

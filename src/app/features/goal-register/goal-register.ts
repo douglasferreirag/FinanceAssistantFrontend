@@ -5,8 +5,8 @@ import { NavigationService } from '../../services/NavigationService.js';
 import { Footer } from "../../layouts/footer/footer.js";
 import { GoalRegisterBodyComponent } from "../../layouts/bodies/goal-register-body/goal-register-body.component.js";
 import { GoalRegisterHeaderComponent } from "../../layouts/headers/goal-register-header/goal-register-header.js";
-import { GoalRequest } from '../../dtos/requests/goal-request.js';
-import { GoalResponse } from '../../dtos/responses/goal-response.js';
+import { GoalRequest } from '../../dtos/app/requests/goal-request.js';
+import { GoalResponse } from '../../dtos/app/responses/goal-response.js';
 
 @Component({
   selector: 'app-goal-form',

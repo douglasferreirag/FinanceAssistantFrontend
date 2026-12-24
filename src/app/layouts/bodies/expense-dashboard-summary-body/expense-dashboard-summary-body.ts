@@ -1,7 +1,7 @@
 import { Component, Output, EventEmitter, Input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatCardModule } from '@angular/material/card';
-import { DashBoardSummaryResponse } from '../../../dtos/responses/dashboardsummary-response.js';
+import { DashBoardSummaryResponse } from '../../../dtos/app/responses/dashboardsummary-response.js';
 
 @Component({
   selector: 'app-expense-dashboard-summary-body',

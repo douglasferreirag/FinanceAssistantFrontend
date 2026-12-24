@@ -9,7 +9,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatNativeDateModule, MAT_DATE_LOCALE, MAT_DATE_FORMATS, DateAdapter } from '@angular/material/core';
 import { provideNativeDateAdapter } from '@angular/material/core';
-import { ExpenseRequest } from '../../../dtos/requests/expense-request.js';
+import { ExpenseRequest } from '../../../dtos/app/requests/expense-request.js';
 
 export const MY_DATE_FORMATS = {
   parse: { dateInput: 'DD/MM/YYYY' },

@@ -5,7 +5,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
 import { CommonModule } from '@angular/common';
-import { PersonRequest } from '../../../dtos/requests/person-request.js';
+import { PersonRequest } from '../../../dtos/app/requests/person-request.js';
 
 @Component({
   selector: 'app-person-register-body',

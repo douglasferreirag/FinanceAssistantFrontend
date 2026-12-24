@@ -4,7 +4,7 @@ import { Chart, ChartType, registerables } from 'chart.js';
 import { NavigationService } from '../../services/NavigationService.js';
 import { Footer } from "../../layouts/footer/footer.js";
 
-import { DashBoardSummaryResponse } from '../../dtos/responses/dashboardsummary-response.js';
+import { DashBoardSummaryResponse } from '../../dtos/app/responses/dashboardsummary-response.js';
 import { ExpenseDashboardSummaryHeaderComponent } from '../../layouts/headers/expense-dashboard-summary-header/expense-dashboard-summary-header.js';
 import { ExpenseDashboardSummaryBodyComponent } from '../../layouts/bodies/expense-dashboard-summary-body/expense-dashboard-summary-body.js';
 

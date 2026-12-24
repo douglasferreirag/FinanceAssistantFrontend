@@ -8,7 +8,7 @@ import { NavigationService } from '../../services/NavigationService.js';
 import { Footer } from '../../layouts/footer/footer.js';
 import { CategoryRegisterBodyComponent } from '../../layouts/bodies/category-register-body/category-register-body.js';
 import { CategoryRegisterHeader } from '../../layouts/headers/category-register-header/category-register-header.js';
-import { CategoryRequest } from '../../dtos/requests/category-request.js';
+import { CategoryRequest } from '../../dtos/app/requests/category-request.js';
 
 
 @Component({

@@ -5,7 +5,7 @@ import { HttpClient } from '@angular/common/http';
 import { NavigationService } from '../../services/NavigationService.js';
 import { CategoryListHeader } from "../../layouts/headers/category-list-header/category-list-header.js";
 import { CategoryListBody } from "../../layouts/bodies/category-list-body/category-list-body.js";
-import { CategoryResponse } from '../../dtos/responses/category-response.js';
+import { CategoryResponse } from '../../dtos/app/responses/category-response.js';
 
 @Component({
   selector: 'app-category-list',

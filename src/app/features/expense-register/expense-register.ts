@@ -8,7 +8,7 @@ import { Footer } from "../../layouts/footer/footer.js";
 import { ExpenseRegisterHeaderComponent } from "../../layouts/headers/expense-register-header/expense-register-header.js";
 import { ExpenseRegisterBodyComponent } from "../../layouts/bodies/expense-register-body/expense-register-body.js";
 import { NavigationService } from '../../services/NavigationService.js';
-import { ExpenseRequest } from '../../dtos/requests/expense-request.js';
+import { ExpenseRequest } from '../../dtos/app/requests/expense-request.js';
 import { LookupDataService } from '../../services/LookupDataService.js';
 
 

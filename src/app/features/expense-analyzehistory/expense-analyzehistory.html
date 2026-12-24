@@ -5,10 +5,18 @@
 </app-expense-analyzehistory-header>
 
 <app-expense-analyzehistory-body
+  [analysisResult]="analysisResult"
   [messages]="messages"
-  [userMessage]="userMessage"
   [personsName]="personsName"
-  (personSelected)="onPersonSelected($event)">
+  [loading]="loading"
+  [loadingPersons]="loadingPersons"
+  [selectedPerson]="selectedPerson"
+  [analysisType]="analysisType"
+
+  (personSelected)="onPersonSelected($event)"
+  (analysisTypeChange)="onAnalysisTypeChange($event)"
+  (analyze)="onAnalyze()"
+  (clearAnalysis)="onClear()">
 </app-expense-analyzehistory-body>
 
 <app-footer></app-footer>

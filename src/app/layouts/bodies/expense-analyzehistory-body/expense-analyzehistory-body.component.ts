@@ -1,5 +1,12 @@
 import { CommonModule } from '@angular/common';
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+
+import {
+  Component,
+  EventEmitter,
+  Input,
+  Output
+} from '@angular/core';
+
 import { FormsModule } from '@angular/forms';
 
 // Angular Material
@@ -7,38 +14,112 @@ import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatSelectModule } from '@angular/material/select';
 import { MatInputModule } from '@angular/material/input';
+import { MatButtonModule } from '@angular/material/button';
+import { MatProgressBarModule } from '@angular/material/progress-bar';
+
+// DTO da análise financeira
+import { FinancialStrategyResult } from '../../../dtos/ai/responses/financial-strategy-result.js';
+
+export type AnalysisType = 'INDIVIDUAL' | 'GLOBAL';
 
 @Component({
   selector: 'app-expense-analyzehistory-body',
   imports: [
     CommonModule,
     FormsModule,
+
     MatCardModule,
     MatFormFieldModule,
     MatInputModule,
-    MatSelectModule
+    MatSelectModule,
+    MatButtonModule,
+    MatProgressBarModule
   ],
   templateUrl: './expense-analyzehistory-body.html',
   styleUrl: './expense-analyzehistory-body.scss',
 })
 export class ExpenseAnalyzeHistoryBodyComponent {
 
-  @Input() messages: { sender: string; text: string }[] = [];
+  // =========================================
+  // DADOS RECEBIDOS DO COMPONENTE PAI
+  // =========================================
 
-  @Input() userMessage = '';
+  @Input() messages: { sender: string; text: string }[] = [];
 
   @Input() personsName: string[] = [];
 
-  selectedPerson = '';
+  @Input() loading = false;
+
+  @Input() loadingPersons = false;
+
+  @Input() analysisResult: FinancialStrategyResult | null = null;
+
+  @Input() analysisType: AnalysisType = 'GLOBAL';
+
+  @Input() selectedPerson = '';
+
+  // =========================================
+  // EVENTOS ENVIADOS AO COMPONENTE PAI
+  // =========================================
 
   @Output()
   personSelected = new EventEmitter<string>();
 
-  onSelectionChange(): void {
-    this.personSelected.emit(this.selectedPerson);
+  @Output()
+  analysisTypeChange = new EventEmitter<AnalysisType>();
+
+  @Output()
+  analyze = new EventEmitter<void>();
+
+  @Output()
+  clearAnalysis = new EventEmitter<void>();
+
+  // =========================================
+  // SELEÇÃO DA MODALIDADE DE ANÁLISE
+  // =========================================
+
+  onAnalysisTypeChange(type: AnalysisType): void {
+
+    this.analysisTypeChange.emit(type);
+
+    this.personSelected.emit('');
+
   }
 
-  clear(): void {
-    this.selectedPerson = '';
+  // =========================================
+  // SELEÇÃO DA PESSOA
+  // =========================================
+
+  onSelectionChange(person: string): void {
+
+    this.personSelected.emit(person);
+
   }
+
+  // =========================================
+  // EXECUTAR ANÁLISE
+  // =========================================
+
+  onAnalyze(): void {
+
+    if (this.loading) {
+      return;
+    }
+
+    this.analyze.emit();
+
+  }
+
+  // =========================================
+  // LIMPAR ANÁLISE
+  // =========================================
+
+  clear(): void {
+
+    this.clearAnalysis.emit();
+
+    this.personSelected.emit('');
+
+  }
+
 }

@@ -1,7 +1,7 @@
 import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatButtonModule } from '@angular/material/button';
-import { ExpenseRequest } from '../../../dtos/requests/expense-request.js';
+import { ExpenseRequest } from '../../../dtos/app/requests/expense-request.js';
 
 @Component({
   selector: 'app-expense-register-header',

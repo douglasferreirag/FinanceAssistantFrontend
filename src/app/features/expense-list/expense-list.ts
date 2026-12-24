@@ -5,7 +5,7 @@ import { NavigationService } from '../../services/NavigationService.js';
 import { Footer } from "../../layouts/footer/footer.js";
 import { ExpenseListBodyComponent } from "../../layouts/bodies/expense-list-body/expense-list-body.js";
 import { ExpenseListHeaderComponent } from "../../layouts/headers/expense-list-header/expense-list-header.js";
-import { ExpenseResponse } from '../../dtos/responses/expense-response.js';
+import { ExpenseResponse } from '../../dtos/app/responses/expense-response.js';
 
 @Component({
   selector: 'app-expense-list',

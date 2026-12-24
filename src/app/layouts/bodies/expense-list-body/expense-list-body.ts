@@ -2,7 +2,7 @@ import { Component, Input } from '@angular/core';
 import {  CommonModule } from '@angular/common';
 import { MatCardModule } from '@angular/material/card';
 import { MatTableModule } from '@angular/material/table';
-import { ExpenseResponse } from '../../../dtos/responses/expense-response.js';
+import { ExpenseResponse } from '../../../dtos/app/responses/expense-response.js';
 
 @Component({
   selector: 'app-expense-list-body',

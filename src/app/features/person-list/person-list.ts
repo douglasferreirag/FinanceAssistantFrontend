@@ -4,7 +4,7 @@ import { HttpClient } from '@angular/common/http';
 import { NavigationService } from '../../services/NavigationService.js';
 import { PersonListHeader } from "../../layouts/headers/person-list-header/person-list-header.js";
 import { PersonListBody } from "../../layouts/bodies/person-list-body/person-list-body.js";
-import { PersonResponse } from '../../dtos/responses/person-response.js';
+import { PersonResponse } from '../../dtos/app/responses/person-response.js';
 
 @Component({
   selector: 'app-person-list',
