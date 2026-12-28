@@ -6,7 +6,7 @@
   <mat-menu #expensesMenu="matMenu">
     <button mat-menu-item (click)="goTo('register-expense')">➕ Cadastro</button>
     <button mat-menu-item (click)="goTo('list-expenses')">📋 Listagem</button>
-    <button mat-menu-item (click)="goTo('expense-dashboard-summary')">📊 Dashboard </button>
+    <button mat-menu-item (click)="goTo('dashboardsummary-expense')">📊 Dashboard </button>
   </mat-menu>
 
   <button mat-button [matMenuTriggerFor]="goalsMenu">🎯 Metas</button>
@@ -23,8 +23,8 @@
 
   <button mat-button [matMenuTriggerFor]="analysisMenu">📊 Análises</button>
   <mat-menu #analysisMenu="matMenu">
-    <button mat-menu-item (click)="goTo('analyze-expense-history')">📋 Histórico</button>
-  
+    <button mat-menu-item (click)="goTo('analyzehistory-expense')">📋 Histórico</button>
+    <button mat-menu-item (click)="goTo('analyzepersonmonthly-expense')">📅 Mensal</button>
   </mat-menu>
 
   <button mat-button [matMenuTriggerFor]="personMenu">👤 Pessoas</button>

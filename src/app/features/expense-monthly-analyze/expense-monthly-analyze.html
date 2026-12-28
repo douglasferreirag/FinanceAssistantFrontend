@@ -1,0 +1,34 @@
+<app-expense-monthly-analyze-header
+  (goHome)="onGoHome()"
+  (analyze)="onAnalyze()"
+  (clear)="onClear()">
+</app-expense-monthly-analyze-header>
+
+<app-expense-monthly-analyze-body
+
+
+  [analysisResult]="analysisResult"
+  [messages]="messages"
+
+
+  [personsName]="personsName"
+  [loadingPersons]="loadingPersons"
+  [selectedPerson]="selectedPerson"
+
+  [selectedMonth]="selectedMonth"
+  [selectedYear]="selectedYear"
+
+
+  [loading]="loading"
+
+  (personSelected)="onPersonSelected($event)"
+  (monthSelected)="onMonthSelected($event)"
+  (yearSelected)="onYearSelected($event)"
+
+
+  (analyze)="onAnalyze()"
+  (clearAnalysis)="onClear()">
+
+</app-expense-monthly-analyze-body>
+
+<app-footer></app-footer>

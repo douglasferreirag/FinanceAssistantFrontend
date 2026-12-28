@@ -12,6 +12,7 @@ import { CategoryListComponent } from './features/category-list/category-list.co
 import { ExpenseAnalyzeHistoryComponent } from './features/expense-analyzehistory/expense-analyzehistory.component.js';
 import { PersonRegisterComponent } from './features/person-register/person-register.js';
 import { PersonListComponent } from './features/person-list/person-list.js';
+import { ExpenseMonthlyAnalyzeComponent } from './features/expense-monthly-analyze/expense-monthly-analyze.js';
 
 
 
@@ -53,11 +54,15 @@ export const routes: Routes = [
     component: CategoryListComponent
   },
   {
-    path: 'analyze-expense-history',
+    path: 'analyzehistory-expense',
     component: ExpenseAnalyzeHistoryComponent
   },
+   {
+    path: 'analyzepersonmonthly-expense',
+    component: ExpenseMonthlyAnalyzeComponent
+  },
   {
-    path: 'expense-dashboard-summary',
+    path: 'dashboardsummary-expense',
     component: ExpenseDashboardSummaryComponent
   },
 
