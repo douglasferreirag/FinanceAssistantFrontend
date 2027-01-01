@@ -1,190 +1,626 @@
+import {
+  Component,
+  Output,
+  EventEmitter,
+  ViewChild,
+  ChangeDetectorRef,
+  OnInit
+} from '@angular/core';
 
-import { Component, Output, EventEmitter, ViewChild, ChangeDetectorRef } from '@angular/core';
-//import { Expense } from '../../models/expense.model';
-import { FormsModule, NgForm } from '@angular/forms';
-import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import {
+  FormsModule
+} from '@angular/forms';
+
+import {
+  HttpClient,
+  HttpErrorResponse
+} from '@angular/common/http';
+
+import {
+  finalize
+} from 'rxjs';
 
 import { Footer } from "../../layouts/footer/footer.js";
+
 import { ExpenseRegisterHeaderComponent } from "../../layouts/headers/expense-register-header/expense-register-header.js";
-import { ExpenseRegisterBodyComponent } from "../../layouts/bodies/expense-register-body/expense-register-body.js";
+
+import { ExpenseRegisterMainComponent } from "../../layouts/mains/expense-register-main/expense-register-main.js";
+
 import { NavigationService } from '../../services/NavigationService.js';
+
 import { ExpenseRequest } from '../../dtos/app/requests/expense-request.js';
+
 import { LookupDataService } from '../../services/LookupDataService.js';
 
 
-
 @Component({
+
   selector: 'app-expense-form',
+
   standalone: true,
-  imports: [FormsModule, Footer, ExpenseRegisterHeaderComponent, ExpenseRegisterBodyComponent],
+
+  imports: [
+    FormsModule,
+    Footer,
+    ExpenseRegisterHeaderComponent,
+    ExpenseRegisterMainComponent
+  ],
+
   templateUrl: './expense-register.component.html',
+
   styleUrls: ['./expense-register.component.scss']
+
 })
-export class ExpenseRegisterComponent {
-
-      expense: ExpenseRequest = {
-            description: '',
-            cost: 0,
-            expenseDate: new Date(
-              new Date().getFullYear(),
-              new Date().getMonth(),
-              new Date().getDate()
-            ),
-            categoryName : '',
-            personName: '',
-      };
-
-      @ViewChild(ExpenseRegisterBodyComponent) expenseBody!: ExpenseRegisterBodyComponent;
-
-      @Output() closed = new EventEmitter<void>();
-
-      categoriesName: string[] = [];
-      personsName: string[] = [];
-      loading = false;
-      categoryName: string = '';
-      personName: string = '';
-
-      constructor(private http: HttpClient,
-                  private lookupDataService: LookupDataService,
-                  public navigation: NavigationService,
-                  private cdr: ChangeDetectorRef) {}
-
-      ngOnInit(): void {
-        this.onImportCategories();
-        this.onImportPersons();
-      }
 
 
-      // 🔹 Agora o pai recebe o form do body
-      onSubmit() {
-
-            // 🔹 Verificações específicas
-            // 🔹 Validações de campos obrigatórios
-            if (!this.expense.description || this.expense.description.trim() === "") {
-              alert("⚠️ A descrição não pode estar vazia");
-              return;
-            }
-
-            if (!this.expense.cost || this.expense.cost <= 0) {
-              alert("⚠️ O valor deve ser maior que zero");
-              return;
-            }
-
-            if (!this.expense.expenseDate) {
-              alert("⚠️ A data do gasto deve ser informada");
-              return;
-            }
-
-          if (this.expense.categoryName === "Selecione...") {
-              alert("⚠️ A categoria deve ser selecionada");
-              return;
-            }
-
-          if (this.expense.personName === "Selecione...") {
-              alert("⚠️ A pessoa que fez o gasto deve ser selecionada");
-              return;
-            }
-
-            this.http.post<ExpenseRequest>('http://localhost:8080/api/expenses/save', this.expense).subscribe({
-              next: (res: ExpenseRequest) => {
-                alert(`✅ Gasto cadastrado com sucesso: ${res.description}`);
-              },
-              error: (err : HttpErrorResponse) => {
-                console.error(err);
-                alert("⚠️ Erro ao cadastrar gasto.");
-              }
-            });
+export class ExpenseRegisterComponent implements OnInit {
 
 
+  // =========================================
+  // DADOS DA DESPESA
+  // =========================================
 
-      }
+  expense: ExpenseRequest = {
 
-      onClear() {
-          this.expense = {
-              description: '',
-              cost: 0,
-              expenseDate: new Date(
-                new Date().getFullYear(),
-                new Date().getMonth(),
-                new Date().getDate()
-              ),
-              categoryName : '',
-              personName: '',
-        };
-        this.categoriesName = [];
-        this.personsName = [];
-        this.onImportCategories();
-        this.onImportPersons();
-      }
+    description: '',
 
-      onCategorySelected(name: string) {
+    cost: 0,
 
-        this.expense.categoryName = name;
+    expenseDate: new Date(
+      new Date().getFullYear(),
+      new Date().getMonth(),
+      new Date().getDate()
+    ),
 
-      }
+    categoryName: '',
 
-      onPersonSelected(name: string) {
+    personName: ''
 
-        this.expense.personName = name;
+  };
 
 
-      }
+  // =========================================
+  // REFERÊNCIAS E EVENTOS
+  // =========================================
+
+  @ViewChild(ExpenseRegisterMainComponent)
+  expensemain!: ExpenseRegisterMainComponent;
 
 
-      goHome() {
-        this.navigation.goTo('');
-      }
+  @Output()
+  closed = new EventEmitter<void>();
 
 
-      onImportCategories(): void {
+  // =========================================
+  // DADOS AUXILIARES
+  // =========================================
 
-        this.lookupDataService
-              .getCategories()
-              .subscribe({
-                next: (categories) => {
+  categoriesName: string[] = [];
 
-                  this.categoriesName = [
-                    ...categories
-                  ];
+  personsName: string[] = [];
 
-                  this.cdr.detectChanges();
-                },
-                error: (err) => {
 
-                  console.error(
-                    'Erro ao carregar categorias',
-                    err
-                  );
+  // =========================================
+  // CONTROLE DE ESTADO
+  // =========================================
 
-                  this.categoriesName = [];
-                }
-          });
-      }
+  loading = false;
 
-      onImportPersons(): void {
+  loadingCategories = false;
 
-          this.lookupDataService
-            .getPersons()
-              .subscribe({
-                next: (persons) => {
+  loadingPersons = false;
 
-                  this.personsName = [
-                    ...persons
-                  ];
 
-                  this.cdr.detectChanges();
-                },
-                error: (err) => {
+  // =========================================
+  // CONFIGURAÇÕES
+  // =========================================
 
-                  console.error(
-                    'Erro ao carregar pessoas',
-                    err
-                  );
+  private readonly API_URL = 'http://localhost:8080/api';
 
-                  this.personsName = [];
-                }
-          });
 
-      }
+  constructor(
+
+    private http: HttpClient,
+
+    private lookupDataService: LookupDataService,
+
+    public navigation: NavigationService,
+
+    private cdr: ChangeDetectorRef
+
+  ) {}
+
+
+  // =========================================
+  // INICIALIZAÇÃO
+  // =========================================
+
+  ngOnInit(): void {
+
+    this.onImportCategories();
+
+    this.onImportPersons();
+
+  }
+
+
+  // =========================================
+  // CADASTRAR DESPESA
+  // =========================================
+
+  onSubmit(): void {
+
+
+    // Evita envios duplicados.
+
+    if (this.loading) {
+
+      return;
+
+    }
+
+
+    // =====================================
+    // VALIDAR DESCRIÇÃO
+    // =====================================
+
+    if (
+      !this.expense.description ||
+      this.expense.description.trim() === ''
+    ) {
+
+      alert('⚠️ A descrição não pode estar vazia.');
+
+      return;
+
+    }
+
+
+    // =====================================
+    // VALIDAR VALOR
+    // =====================================
+
+    if (
+      !Number.isFinite(this.expense.cost) ||
+      this.expense.cost <= 0
+    ) {
+
+      alert('⚠️ O valor deve ser maior que zero.');
+
+      return;
+
+    }
+
+
+    // =====================================
+    // VALIDAR DATA
+    // =====================================
+
+    if (
+      !this.expense.expenseDate ||
+      isNaN(new Date(this.expense.expenseDate).getTime())
+    ) {
+
+      alert('⚠️ Informe uma data válida para o gasto.');
+
+      return;
+
+    }
+
+
+    // =====================================
+    // VALIDAR CATEGORIA
+    // =====================================
+
+    if (
+      !this.expense.categoryName ||
+      this.expense.categoryName === 'Selecione...'
+    ) {
+
+      alert('⚠️ A categoria deve ser selecionada.');
+
+      return;
+
+    }
+
+
+    // =====================================
+    // VALIDAR PESSOA
+    // =====================================
+
+    if (
+      !this.expense.personName ||
+      this.expense.personName === 'Selecione...'
+    ) {
+
+      alert('⚠️ A pessoa que realizou o gasto deve ser selecionada.');
+
+      return;
+
+    }
+
+
+    // =====================================
+    // INICIAR CADASTRO
+    // =====================================
+
+    this.loading = true;
+
+    this.cdr.markForCheck();
+
+
+    this.http
+
+      .post<ExpenseRequest>(
+        `${this.API_URL}/expenses/save`,
+        this.expense
+      )
+
+      .pipe(
+
+        finalize(() => {
+
+          this.loading = false;
+
+          this.cdr.markForCheck();
+
+        })
+
+      )
+
+      .subscribe({
+
+        next: (response) => {
+
+
+          alert(
+            `✅ Gasto cadastrado com sucesso: ${response.description}`
+          );
+
+
+          console.log(
+            'Despesa cadastrada:',
+            response
+          );
+
+
+        },
+
+
+        error: (error: HttpErrorResponse) => {
+
+
+          console.error(
+            'Erro ao cadastrar gasto:',
+            error
+          );
+
+
+          alert(
+            this.handleHttpError(error)
+          );
+
+
+        }
+
+      });
+
+  }
+
+
+  // =========================================
+  // LIMPAR FORMULÁRIO
+  // =========================================
+
+  onClear(): void {
+
+
+    if (this.loading) {
+
+      return;
+
+    }
+
+
+    this.expense = {
+
+      description: '',
+
+      cost: 0,
+
+      expenseDate: new Date(
+        new Date().getFullYear(),
+        new Date().getMonth(),
+        new Date().getDate()
+      ),
+
+      categoryName: '',
+
+      personName: ''
+
+    };
+
+
+    this.categoriesName = [];
+
+    this.personsName = [];
+
+
+    this.onImportCategories();
+
+    this.onImportPersons();
+
+
+    this.cdr.markForCheck();
+
+  }
+
+
+  // =========================================
+  // SELEÇÃO DE CATEGORIA
+  // =========================================
+
+  onCategorySelected(name: string): void {
+
+    this.expense.categoryName = name;
+
+  }
+
+
+  // =========================================
+  // SELEÇÃO DE PESSOA
+  // =========================================
+
+  onPersonSelected(name: string): void {
+
+    this.expense.personName = name;
+
+  }
+
+
+  // =========================================
+  // NAVEGAÇÃO
+  // =========================================
+
+  goHome(): void {
+
+    this.navigation.goTo('');
+
+  }
+
+
+  // =========================================
+  // IMPORTAR CATEGORIAS
+  // =========================================
+
+  onImportCategories(): void {
+
+
+    this.loadingCategories = true;
+
+    this.lookupDataService
+
+      .getCategories()
+
+      .pipe(
+
+        finalize(() => {
+
+          this.loadingCategories = false;
+
+          this.cdr.markForCheck();
+
+        })
+
+      )
+
+      .subscribe({
+
+        next: (categories) => {
+
+
+          this.categoriesName = [
+            ...categories
+          ];
+
+
+          console.log(
+            'Categorias carregadas:',
+            this.categoriesName
+          );
+
+
+          this.cdr.markForCheck();
+
+        },
+
+
+        error: (error: HttpErrorResponse) => {
+
+
+          console.error(
+            'Erro ao carregar categorias:',
+            error
+          );
+
+
+          this.categoriesName = [];
+
+
+          alert(
+            'Erro ao carregar categorias: ' +
+            this.handleHttpError(error)
+          );
+
+
+          this.cdr.markForCheck();
+
+        }
+
+      });
+
+  }
+
+
+  // =========================================
+  // IMPORTAR PESSOAS
+  // =========================================
+
+  onImportPersons(): void {
+
+
+    this.loadingPersons = true;
+
+    this.lookupDataService
+
+      .getPersons()
+
+      .pipe(
+
+        finalize(() => {
+
+          this.loadingPersons = false;
+
+          this.cdr.markForCheck();
+
+        })
+
+      )
+
+      .subscribe({
+
+        next: (persons) => {
+
+
+          this.personsName = [
+            ...persons
+          ];
+
+
+          console.log(
+            'Pessoas carregadas:',
+            this.personsName
+          );
+
+
+          this.cdr.markForCheck();
+
+        },
+
+
+        error: (error: HttpErrorResponse) => {
+
+
+          console.error(
+            'Erro ao carregar pessoas:',
+            error
+          );
+
+
+          this.personsName = [];
+
+
+          alert(
+            'Erro ao carregar pessoas: ' +
+            this.handleHttpError(error)
+          );
+
+
+          this.cdr.markForCheck();
+
+        }
+
+      });
+
+  }
+
+
+  // =========================================
+  // TRATAMENTO CENTRALIZADO DE EXCEÇÕES
+  // =========================================
+
+  private handleHttpError(error: HttpErrorResponse): string {
+
+
+    // =====================================
+    // FALHA DE CONEXÃO
+    // =====================================
+
+    if (error.status === 0) {
+
+      return '⚠️ Não foi possível conectar ao servidor. Verifique sua conexão e tente novamente.';
+
+    }
+
+
+    // =====================================
+    // REQUISIÇÃO INVÁLIDA
+    // =====================================
+
+    if (error.status === 400) {
+
+      return error.error?.message
+        ?? '⚠️ Os dados informados são inválidos. Verifique os campos e tente novamente.';
+
+    }
+
+
+    // =====================================
+    // RECURSO NÃO ENCONTRADO
+    // =====================================
+
+    if (error.status === 404) {
+
+      return error.error?.message
+        ?? '⚠️ Categoria, pessoa ou recurso solicitado não encontrado.';
+
+    }
+
+
+    // =====================================
+    // CONFLITO DE DADOS
+    // =====================================
+
+    if (error.status === 409) {
+
+      return error.error?.message
+        ?? '⚠️ Foi identificado um conflito ao cadastrar a despesa.';
+
+    }
+
+
+    // =====================================
+    // ERRO INTERNO
+    // =====================================
+
+    if (error.status === 500) {
+
+      return error.error?.message
+        ?? '⚠️ Ocorreu um erro interno no servidor durante o cadastro. Tente novamente mais tarde.';
+
+    }
+
+
+    // =====================================
+    // SERVIÇO INDISPONÍVEL
+    // =====================================
+
+    if (error.status === 502) {
+
+      return error.error?.message
+        ?? '⚠️ Um serviço necessário está temporariamente indisponível.';
+
+    }
+
+
+    // =====================================
+    // ERRO NÃO IDENTIFICADO
+    // =====================================
+
+    return error.error?.message
+
+      ?? '⚠️ Ocorreu um erro inesperado ao processar sua solicitação.';
+
+  }
 
 }

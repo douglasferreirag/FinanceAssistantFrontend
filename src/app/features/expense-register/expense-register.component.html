@@ -1,13 +1,13 @@
 <app-expense-register-header
-  [canSubmit]="!!body.expenseForm?.valid"
+  [canSubmit]="!!main.expenseForm?.valid"
   (save)="onSubmit()"
   (clear)="onClear()"
   (home)="goHome()"
  >
 </app-expense-register-header>
 
-<app-expense-register-body
-  #body
+<app-expense-register-main
+  #main
   [expense]="expense"
   [categoriesName]="categoriesName"
   [personsName]="personsName"
@@ -15,6 +15,6 @@
   (personSelected)="onPersonSelected($event)"
   (submitExpense)="onSubmit()"
   (clearExpense)="onClear()">
-</app-expense-register-body>
+</app-expense-register-main>
 
 <app-footer></app-footer>

@@ -1,25 +1,19 @@
 <app-category-register-header
-  [canSubmit]="!!body.categoryForm?.valid"
+  [canSubmit]="!!main.categoryForm?.valid && !loading"
+  [loading]="loading"
   (save)="onSubmit()"
   (clear)="onClear()"
-  (home)="goHome()"
-
-  >
-
+  (home)="goHome()">
 </app-category-register-header>
 
-<app-category-register-body
-  #body
+<app-category-register-main
+  #main
   [category]="category"
-  (submitCategory)="onSubmit()"
-  (clearCategory)="onClear()"
+  [loading]="loading"
+  [errorMessage]="errorMessage"
+  [successMessage]="successMessage"
+  (submit)="onSubmit()"
+  (clear)="onClear()">
+</app-category-register-main>
 
- >
-
-</app-category-register-body>
-
-
-
-<app-footer> </app-footer>
-
-
+<app-footer></app-footer>

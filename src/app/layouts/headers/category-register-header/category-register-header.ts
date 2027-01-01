@@ -1,9 +1,11 @@
 import { Component, Output, EventEmitter, Input } from '@angular/core';
+
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatButtonModule } from '@angular/material/button';
 
 @Component({
   selector: 'app-category-register-header',
+  standalone: true,
   imports: [
     MatToolbarModule,
     MatButtonModule
@@ -13,10 +15,11 @@ import { MatButtonModule } from '@angular/material/button';
 })
 export class CategoryRegisterHeader {
 
-
   @Output() save = new EventEmitter<void>();
   @Output() clear = new EventEmitter<void>();
   @Output() home = new EventEmitter<void>();
+
   @Input() canSubmit = false;
+  @Input() loading = false;
 
 }

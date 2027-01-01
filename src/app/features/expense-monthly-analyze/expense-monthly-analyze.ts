@@ -1,4 +1,3 @@
-
 import {
   Component,
   OnInit,
@@ -7,23 +6,34 @@ import {
   DestroyRef
 } from '@angular/core';
 
-import { HttpClient } from '@angular/common/http';
+import {
+  HttpClient,
+  HttpErrorResponse
+} from '@angular/common/http';
 
-import { finalize, Subscription } from 'rxjs';
+import {
+  finalize,
+  Subscription
+} from 'rxjs';
 
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import {
+  takeUntilDestroyed
+} from '@angular/core/rxjs-interop';
 
 import { Footer } from "../../layouts/footer/footer.js";
+
 import { NavigationService } from '../../services/NavigationService.js';
 
 import { FinancialStrategyResult } from '../../dtos/ai/responses/financial-strategy-result.js';
 
 import { ExpenseMonthlyAnalyzeHeaderComponent } from '../../layouts/headers/expense-monthly-analyze-header/expense-monthly-analyze-header.component.js';
+import { ExpenseMonthlyAnalyzeMainComponent } from '../../layouts/mains/expense-monthly-analyze-main/expense-monthly-analyze-main.component.js';
 
-import { ExpenseMonthlyAnalyzeBodyComponent } from '../../layouts/bodies/expense-monthly-analyze-body/expense-monthly-analyze-body.component.js';
+
 
 
 @Component({
+
   selector: 'app-expense-monthly-analyze',
 
   standalone: true,
@@ -31,7 +41,7 @@ import { ExpenseMonthlyAnalyzeBodyComponent } from '../../layouts/bodies/expense
   imports: [
     Footer,
     ExpenseMonthlyAnalyzeHeaderComponent,
-    ExpenseMonthlyAnalyzeBodyComponent
+    ExpenseMonthlyAnalyzeMainComponent
   ],
 
   templateUrl: './expense-monthly-analyze.html',
@@ -39,10 +49,12 @@ import { ExpenseMonthlyAnalyzeBodyComponent } from '../../layouts/bodies/expense
   styleUrl: './expense-monthly-analyze.scss',
 
   changeDetection: ChangeDetectionStrategy.OnPush
+
 })
 
 
 export class ExpenseMonthlyAnalyzeComponent implements OnInit {
+
 
   // =========================================
   // ESTADO DA APLICAÇÃO
@@ -59,6 +71,8 @@ export class ExpenseMonthlyAnalyzeComponent implements OnInit {
   personsName: string[] = [];
 
   selectedPerson = '';
+
+  personsErrorMessage: string | null = null;
 
 
   // =========================================
@@ -80,6 +94,7 @@ export class ExpenseMonthlyAnalyzeComponent implements OnInit {
 
 
   constructor(
+
     private http: HttpClient,
 
     public navigation: NavigationService,
@@ -87,6 +102,7 @@ export class ExpenseMonthlyAnalyzeComponent implements OnInit {
     private cdr: ChangeDetectorRef,
 
     private destroyRef: DestroyRef
+
   ) {}
 
 
@@ -107,7 +123,11 @@ export class ExpenseMonthlyAnalyzeComponent implements OnInit {
 
   importPersons(): void {
 
+
     this.loadingPersons = true;
+
+    this.personsErrorMessage = null;
+
 
     this.http
 
@@ -137,11 +157,17 @@ export class ExpenseMonthlyAnalyzeComponent implements OnInit {
 
         },
 
-        error: (err) => {
 
-          console.error('Erro ao carregar pessoas', err);
+        error: (error: HttpErrorResponse) => {
+
+          console.error(
+            'Erro ao carregar pessoas:',
+            error
+          );
 
           this.personsName = [];
+
+          this.personsErrorMessage = this.handleHttpError(error);
 
           this.cdr.markForCheck();
 
@@ -158,11 +184,14 @@ export class ExpenseMonthlyAnalyzeComponent implements OnInit {
 
   private cancelAnalysis(): void {
 
+
     this.analysisRequest?.unsubscribe();
 
     this.analysisRequest = undefined;
 
     this.loading = false;
+
+    this.cdr.markForCheck();
 
   }
 
@@ -172,6 +201,7 @@ export class ExpenseMonthlyAnalyzeComponent implements OnInit {
   // =========================================
 
   private clearResults(): void {
+
 
     this.messages = [];
 
@@ -188,6 +218,7 @@ export class ExpenseMonthlyAnalyzeComponent implements OnInit {
 
   onPersonSelected(personName: string): void {
 
+
     this.cancelAnalysis();
 
     this.selectedPerson = personName;
@@ -202,6 +233,7 @@ export class ExpenseMonthlyAnalyzeComponent implements OnInit {
   // =========================================
 
   onMonthSelected(month: number): void {
+
 
     this.cancelAnalysis();
 
@@ -218,6 +250,7 @@ export class ExpenseMonthlyAnalyzeComponent implements OnInit {
 
   onYearSelected(year: number): void {
 
+
     this.cancelAnalysis();
 
     this.selectedYear = year;
@@ -233,7 +266,9 @@ export class ExpenseMonthlyAnalyzeComponent implements OnInit {
 
   private getAnalyzeMessage(): string {
 
+
     const formattedMonth = String(this.selectedMonth).padStart(2, '0');
+
 
     return `💬 Analisando os gastos de ${this.selectedPerson} referentes a ${formattedMonth}/${this.selectedYear}...`;
 
@@ -246,20 +281,30 @@ export class ExpenseMonthlyAnalyzeComponent implements OnInit {
 
   onAnalyze(): void {
 
+
     if (this.loading) {
+
       return;
+
     }
 
 
+    // =====================================
     // VALIDAR PESSOA
+    // =====================================
 
     if (!this.selectedPerson.trim()) {
 
+
       this.messages = [
+
         {
           sender: 'bot',
+
           text: '⚠️ Selecione uma pessoa antes de iniciar a análise.'
+
         }
+
       ];
 
       this.cdr.markForCheck();
@@ -269,21 +314,34 @@ export class ExpenseMonthlyAnalyzeComponent implements OnInit {
     }
 
 
+    // =====================================
     // VALIDAR PERÍODO
+    // =====================================
 
     if (
+
       this.selectedMonth < 1 ||
+
       this.selectedMonth > 12 ||
+
       !Number.isInteger(this.selectedMonth) ||
+
       !Number.isInteger(this.selectedYear) ||
+
       this.selectedYear < 2000
+
     ) {
 
+
       this.messages = [
+
         {
           sender: 'bot',
+
           text: '⚠️ Selecione um mês e ano válidos para realizar a análise.'
+
         }
+
       ];
 
       this.cdr.markForCheck();
@@ -293,36 +351,51 @@ export class ExpenseMonthlyAnalyzeComponent implements OnInit {
     }
 
 
+    // =====================================
     // INICIAR ANÁLISE
+    // =====================================
 
     this.loading = true;
 
     this.analysisResult = null;
 
+
     this.messages = [
+
       {
         sender: 'bot',
+
         text: this.getAnalyzeMessage()
+
       }
+
     ];
+
 
     this.cdr.markForCheck();
 
 
-    // MONTAR URL DA ANÁLISE
+    // =====================================
+    // MONTAR URL
+    // =====================================
 
     const person = encodeURIComponent(this.selectedPerson);
 
     const url = `${this.API_URL}/expenses/analyzeExpensesByPeriodAndPerson/${person}/${this.selectedYear}/${this.selectedMonth}`;
 
 
+    // =====================================
     // REQUISIÇÃO HTTP
+    // =====================================
 
     this.analysisRequest = this.http
 
       .post<FinancialStrategyResult>(
+
         url,
+
         {}
+
       )
 
       .pipe(
@@ -345,7 +418,12 @@ export class ExpenseMonthlyAnalyzeComponent implements OnInit {
 
         next: (response) => {
 
-          console.log('RESPOSTA RECEBIDA DO BACKEND:', response);
+
+          console.log(
+            'RESPOSTA RECEBIDA DO BACKEND:',
+            response
+          );
+
 
           this.analysisResult = response;
 
@@ -355,42 +433,30 @@ export class ExpenseMonthlyAnalyzeComponent implements OnInit {
 
         },
 
-        error: (err) => {
 
-          console.error('Erro ao analisar gastos mensais', err);
-
-          let errorMessage = 'Erro ao analisar os gastos mensais.';
+        error: (error: HttpErrorResponse) => {
 
 
-          if (err.status === 400) {
+          console.error(
+            'Erro ao analisar gastos mensais:',
+            error
+          );
 
-            errorMessage = '⚠️ Os parâmetros informados são inválidos. Verifique a pessoa e o período selecionados.';
 
-          } else if (err.status === 404) {
-
-            errorMessage = '⚠️ Pessoa, período ou endpoint de análise não encontrado.';
-
-          } else if (err.status === 429) {
-
-            errorMessage = '⚠️ Limite de acessos à IA atingido. Tente novamente mais tarde.';
-
-          } else if (err.status === 0) {
-
-            errorMessage = '⚠️ Não foi possível conectar ao servidor. Verifique sua conexão.';
-
-          } else if (err.status === 500) {
-
-            errorMessage = '⚠️ Ocorreu um erro interno durante a análise financeira. Tente novamente mais tarde.';
-
-          }
+          const errorMessage = this.handleHttpError(error);
 
 
           this.messages = [
+
             {
               sender: 'bot',
+
               text: errorMessage
+
             }
+
           ];
+
 
           this.analysisResult = null;
 
@@ -404,10 +470,112 @@ export class ExpenseMonthlyAnalyzeComponent implements OnInit {
 
 
   // =========================================
+  // TRATAMENTO CENTRALIZADO DE ERROS
+  // =========================================
+
+  private handleHttpError(error: HttpErrorResponse): string {
+
+
+    // =====================================
+    // FALHA DE CONEXÃO
+    // =====================================
+
+    if (error.status === 0) {
+
+      return '⚠️ Não foi possível conectar ao servidor. Verifique sua conexão e tente novamente.';
+
+    }
+
+
+    // =====================================
+    // REQUISIÇÃO INVÁLIDA
+    // =====================================
+
+    if (error.status === 400) {
+
+      return error.error?.message
+        ?? '⚠️ Os parâmetros informados são inválidos. Verifique os dados selecionados.';
+
+    }
+
+
+    // =====================================
+    // RECURSO NÃO ENCONTRADO
+    // =====================================
+
+    if (error.status === 404) {
+
+      return error.error?.message
+        ?? '⚠️ Pessoa, período ou recurso solicitado não encontrado.';
+
+    }
+
+
+    // =====================================
+    // CONFLITO
+    // =====================================
+
+    if (error.status === 409) {
+
+      return error.error?.message
+        ?? '⚠️ Foi identificado um conflito ao processar a solicitação.';
+
+    }
+
+
+    // =====================================
+    // LIMITE DE REQUISIÇÕES
+    // =====================================
+
+    if (error.status === 429) {
+
+      return error.error?.message
+        ?? '⚠️ Limite de acessos à inteligência artificial atingido. Tente novamente mais tarde.';
+
+    }
+
+
+    // =====================================
+    // ERRO DE ANÁLISE / IA
+    // =====================================
+
+    if (error.status === 500) {
+
+      return error.error?.message
+        ?? '⚠️ Ocorreu uma falha interna durante a análise financeira. Tente novamente mais tarde.';
+
+    }
+
+
+    // =====================================
+    // SERVIÇO EXTERNO INDISPONÍVEL
+    // =====================================
+
+    if (error.status === 502) {
+
+      return error.error?.message
+        ?? '⚠️ O serviço de inteligência artificial está temporariamente indisponível.';
+
+    }
+
+
+    // =====================================
+    // ERRO NÃO IDENTIFICADO
+    // =====================================
+
+    return error.error?.message
+
+      ?? '⚠️ Ocorreu um erro inesperado durante o processamento da análise financeira.';
+
+  }
+
+
+  // =========================================
   // LIMPAR ANÁLISE
   // =========================================
 
   onClear(): void {
+
 
     this.cancelAnalysis();
 
@@ -432,6 +600,7 @@ export class ExpenseMonthlyAnalyzeComponent implements OnInit {
 
   onGoHome(): void {
 
+
     this.cancelAnalysis();
 
     this.navigation.goTo('');
@@ -439,4 +608,3 @@ export class ExpenseMonthlyAnalyzeComponent implements OnInit {
   }
 
 }
-

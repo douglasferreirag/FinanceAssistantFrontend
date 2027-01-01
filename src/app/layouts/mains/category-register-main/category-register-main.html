@@ -1,0 +1,85 @@
+<main>
+  <mat-card class="form-container">
+
+    <mat-card-header>
+      <mat-card-title>💸 Cadastro de Categorias</mat-card-title>
+    </mat-card-header>
+
+    <mat-card-content>
+
+      <form
+        #categoryForm="ngForm"
+        (ngSubmit)="onSubmit()"
+        id="categoryForm"
+        class="form-body"
+      >
+
+        <mat-form-field appearance="outline" class="form-field">
+
+          <mat-label>Nome</mat-label>
+
+          <input
+            matInput
+            [(ngModel)]="category.name"
+            name="name"
+            required
+            maxlength="100"
+            [disabled]="loading"
+          >
+
+          @if (categoryForm.submitted && categoryForm.controls['name']?.hasError('required')) {
+            <mat-error>
+              O nome da categoria é obrigatório.
+            </mat-error>
+          }
+
+        </mat-form-field>
+
+        <!-- Mensagem de erro -->
+        @if (errorMessage) {
+          <div class="error-message" role="alert">
+            {{ errorMessage }}
+          </div>
+        }
+
+        <!-- Mensagem de sucesso -->
+        @if (successMessage) {
+          <div class="success-message" role="status">
+            {{ successMessage }}
+          </div>
+        }
+
+        <!-- Botões -->
+        <div class="form-actions">
+
+          <button
+            mat-raised-button
+            color="primary"
+            type="submit"
+            [disabled]="loading"
+          >
+            @if (loading) {
+              Cadastrando...
+            } @else {
+              Cadastrar categoria
+            }
+          </button>
+
+          <button
+            mat-stroked-button
+            type="button"
+            (click)="onClear()"
+            [disabled]="loading"
+          >
+            Limpar
+          </button>
+
+        </div>
+
+      </form>
+
+    </mat-card-content>
+
+  </mat-card>
+
+</main>

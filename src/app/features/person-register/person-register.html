@@ -1,15 +1,15 @@
 <app-person-register-header
-   [canSubmit]="!!body.personForm?.valid"
+   [canSubmit]="!!main.personForm?.valid"
   (saveClick)="onSubmit()"
   (clear)="onClear()"
   (home)="goHome()">
 </app-person-register-header>
 
-<app-person-register-body
-  #body
+<app-person-register-main
+  #main
   [person]="person"
   (submitPerson)="onSubmit()"
   (clearPerson)="onClear()">
-</app-person-register-body>
+</app-person-register-main>
 
 <app-footer></app-footer>

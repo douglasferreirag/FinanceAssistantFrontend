@@ -1,70 +1,140 @@
-import { Component, Output, EventEmitter, ViewChild } from '@angular/core';
-import { FormsModule, NgForm} from '@angular/forms';
-import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-
-
+import { Component, ViewChild } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { finalize } from 'rxjs';
 
 import { NavigationService } from '../../services/NavigationService.js';
+
 import { Footer } from '../../layouts/footer/footer.js';
-import { CategoryRegisterBodyComponent } from '../../layouts/bodies/category-register-body/category-register-body.js';
+
 import { CategoryRegisterHeader } from '../../layouts/headers/category-register-header/category-register-header.js';
+
 import { CategoryRequest } from '../../dtos/app/requests/category-request.js';
 
+import { CategorySaveException } from '../../exceptions/features/category/category-save.exception.js';
+import { ErrorHandlerService } from '../../exceptions/services/error-handler.service.js';
+import { CategoryRegisterMainComponent } from '../../layouts/mains/category-register-main/category-register-main.js';
 
 @Component({
-  selector: 'app-category-form',
-  standalone: true,
-  imports: [FormsModule, Footer, CategoryRegisterBodyComponent, CategoryRegisterHeader],
-  templateUrl: './category-register.html',
-  styleUrls: ['./category-register.scss']
+    selector: 'app-category-form',
+    standalone: true,
+    imports: [
+        Footer,
+        CategoryRegisterMainComponent,
+        CategoryRegisterHeader
+    ],
+    templateUrl: './category-register.html',
+    styleUrls: ['./category-register.scss']
 })
 export class CategoryRegisterComponent {
 
-  category: CategoryRequest = {
-     "name": ''
-  };
+    category: CategoryRequest = {
+        name: ''
+    };
 
-  @ViewChild(CategoryRegisterBodyComponent) categoryBody!: CategoryRegisterBodyComponent;
-  @ViewChild('categoryForm') categoryForm!: NgForm;
-  @Output() closed = new EventEmitter<void>();
+    loading = false;
 
-  constructor(private http: HttpClient, public navigation: NavigationService) {}
+    errorMessage: string | null = null;
 
-  canSubmit = false;
+    successMessage: string | null = null;
 
+    @ViewChild(CategoryRegisterMainComponent)
+    categoryMain!: CategoryRegisterMainComponent;
 
-  onSubmit(): void {
-    if (!this.category.name || this.category.name.trim() === "") {
-      alert("⚠️ O nome não pode estar vazio");
-      return;
+    constructor(
+        private http: HttpClient,
+        public navigation: NavigationService,
+        private errorHandler: ErrorHandlerService
+    ) {}
+
+    // =========================================
+    // CADASTRAR CATEGORIA
+    // =========================================
+
+    onSubmit(category: CategoryRequest = this.category): void {
+
+        if (this.loading) {
+            return;
+        }
+
+        this.errorMessage = null;
+        this.successMessage = null;
+
+        const categoryName = category.name?.trim();
+
+        if (!categoryName) {
+            this.errorMessage = 'O nome da categoria não pode estar vazio.';
+            return;
+        }
+
+        const categoryRequest: CategoryRequest = {
+            name: categoryName
+        };
+
+        this.loading = true;
+
+        this.http.post<CategoryRequest>(
+            'http://localhost:8080/api/categories/save',
+            categoryRequest
+        )
+        .pipe(
+            finalize(() => {
+                this.loading = false;
+            })
+        )
+        .subscribe({
+
+            next: (response) => {
+
+                this.successMessage =
+                    `Categoria cadastrada com sucesso: ${response.name}`;
+
+                this.category = {
+                    name: ''
+                };
+
+                this.categoryMain?.categoryForm?.resetForm(this.category);
+
+            },
+
+            error: (error) => {
+
+                const exception = this.errorHandler.handleError(
+                    new CategorySaveException(error)
+                );
+
+                this.errorMessage = exception.message;
+
+                console.error('Erro ao cadastrar categoria:', exception);
+
+            }
+
+        });
+
     }
 
+    // =========================================
+    // LIMPAR FORMULÁRIO
+    // =========================================
 
-    this.category.name = this.category.name.trim();
+    onClear(): void {
 
+        this.category = {
+            name: ''
+        };
 
-    this.http.post<CategoryRequest>(
-      "http://localhost:8080/api/categories/save",
-      this.category
-    ).subscribe({
-      next: (res: CategoryRequest) => {
-        alert(`✅ Categoria cadastrada com sucesso: ${res.name}`);
-      },
-      error: (err: HttpErrorResponse) => {
-        console.error(err);
-        alert(err.error?.message || "⚠️ Erro ao cadastrar categoria.");
-      }
-    });
-  }
+        this.errorMessage = null;
+        this.successMessage = null;
 
+        this.categoryMain?.categoryForm?.resetForm(this.category);
 
-  onClear(): void {
-    this.category = {
-      name: ''
-    };
-  }
+    }
 
-  goHome(): void {
-    this.navigation.goTo('');
-  }
+    // =========================================
+    // NAVEGAÇÃO
+    // =========================================
+
+    goHome(): void {
+        this.navigation.goTo('');
+    }
+
 }

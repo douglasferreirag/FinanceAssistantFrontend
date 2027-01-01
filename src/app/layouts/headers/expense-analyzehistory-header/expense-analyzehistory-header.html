@@ -1,19 +1,23 @@
-<mat-toolbar color="primary" class="site-header">
+<header>
 
-  <span class="logo">Assistente Financeiro</span>
+    <mat-toolbar color="primary" class="site-header">
 
-  <span class="spacer"></span>
+      <span class="logo">Assistente Financeiro</span>
 
-  <button mat-button (click)="goHome.emit()">
-    🏠 Página Inicial
-  </button>
+      <span class="spacer"></span>
 
-  <button mat-stroked-button color="warn" (click)="clear.emit()">
-    🧹 Limpar
-  </button>
+      <button mat-button (click)="goHome.emit()">
+        🏠 Página Inicial
+      </button>
 
-  <button mat-raised-button color="accent" (click)="analyze.emit()">
-    📑 Analisar
-  </button>
+      <button mat-stroked-button color="warn" (click)="clear.emit()">
+        🧹 Limpar
+      </button>
 
-</mat-toolbar>
+      <button mat-raised-button color="accent" (click)="analyze.emit()">
+        📑 Analisar
+      </button>
+
+    </mat-toolbar>
+
+</header>

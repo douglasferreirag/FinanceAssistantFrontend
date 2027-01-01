@@ -1,24 +1,62 @@
-import { Component, Output, EventEmitter, ViewChild } from '@angular/core';
-import { FormsModule, NgForm } from '@angular/forms';
-import { HttpClient } from '@angular/common/http';
+import {
+  Component,
+  Output,
+  EventEmitter,
+  ViewChild,
+  ChangeDetectorRef
+} from '@angular/core';
+
+import {
+  FormsModule,
+  NgForm
+} from '@angular/forms';
+
+import {
+  HttpClient,
+  HttpErrorResponse
+} from '@angular/common/http';
+
+import { finalize } from 'rxjs';
+
 import { NavigationService } from '../../services/NavigationService.js';
+
 import { Footer } from "../../layouts/footer/footer.js";
-import { GoalRegisterBodyComponent } from "../../layouts/bodies/goal-register-body/goal-register-body.component.js";
+
+import { GoalRegisterMainComponent } from "../../layouts/mains/goal-register-main/goal-register-main.js";
+
 import { GoalRegisterHeaderComponent } from "../../layouts/headers/goal-register-header/goal-register-header.js";
+
 import { GoalRequest } from '../../dtos/app/requests/goal-request.js';
+
 import { GoalResponse } from '../../dtos/app/responses/goal-response.js';
+
 
 @Component({
   selector: 'app-goal-form',
   standalone: true,
-  imports: [FormsModule, Footer, GoalRegisterBodyComponent, GoalRegisterHeaderComponent],
+
+  imports: [
+    FormsModule,
+    Footer,
+    GoalRegisterMainComponent,
+    GoalRegisterHeaderComponent
+  ],
+
   templateUrl: './goal-register.component.html',
   styleUrls: ['./goal-register.component.scss']
 })
 export class GoalRegisterComponent {
 
-  @ViewChild(GoalRegisterBodyComponent) goalBody!: GoalRegisterBodyComponent;
-  @ViewChild('goalForm') goalForm!: NgForm;
+  private readonly API_URL = 'http://localhost:8080/api/goals';
+
+  @ViewChild(GoalRegisterMainComponent)
+  goalmain!: GoalRegisterMainComponent;
+
+  @ViewChild('goalForm')
+  goalForm!: NgForm;
+
+  @Output()
+  closed = new EventEmitter<void>();
 
   goal: GoalRequest = {
     month: new Date().getMonth() + 1,
@@ -26,14 +64,53 @@ export class GoalRegisterComponent {
     ceiling: 0
   };
 
-  @Output() closed = new EventEmitter<void>();
+  loading = false;
 
-  constructor(private http: HttpClient, public navigation: NavigationService) {}
+  errorMessage: string | null = null;
+
+
+  constructor(
+    private http: HttpClient,
+    public navigation: NavigationService,
+    private cdr: ChangeDetectorRef
+  ) {}
+
+
+  // =====================================================
+  // CADASTRAR META
+  // =====================================================
 
   onSubmit(): void {
-    // validação simples
-    if (!this.goal.month || !this.goal.year || !this.goal.ceiling) {
-      alert("⚠️ Todos os campos da meta são obrigatórios");
+
+    if (this.loading) {
+      return;
+    }
+
+    this.errorMessage = null;
+
+    // Validação dos campos
+    if (
+      !Number.isInteger(this.goal.month) ||
+      this.goal.month < 1 ||
+      this.goal.month > 12
+    ) {
+      this.errorMessage = 'Selecione um mês válido.';
+      return;
+    }
+
+    if (
+      !Number.isInteger(this.goal.year) ||
+      this.goal.year < 2000
+    ) {
+      this.errorMessage = 'Informe um ano válido.';
+      return;
+    }
+
+    if (
+      !Number.isFinite(this.goal.ceiling) ||
+      this.goal.ceiling <= 0
+    ) {
+      this.errorMessage = 'O teto da meta deve ser maior que zero.';
       return;
     }
 
@@ -43,36 +120,123 @@ export class GoalRegisterComponent {
       ceiling: this.goal.ceiling
     };
 
+    this.loading = true;
+
     this.http.post<GoalResponse>(
-      "http://localhost:8080/api/goals/save",
+      `${this.API_URL}/save`,
       goalPayload
-    ).subscribe({
+    )
+    .pipe(
+      finalize(() => {
+        this.loading = false;
+        this.cdr.markForCheck();
+      })
+    )
+    .subscribe({
+
       next: (res: GoalResponse) => {
-        alert(`✅ Meta cadastrada com sucesso: mês ${res.month}/${res.year}, teto ${res.ceiling}`);
-        this.onClear(); // limpa o formulário
+
+        alert(
+          `✅ Meta cadastrada com sucesso: mês ${res.month}/${res.year}, teto ${res.ceiling}`
+        );
+
+        this.onClear();
+
       },
-      error: (err) => {
-        console.error(err);
-        alert(err.error?.message || "⚠️ Erro ao cadastrar meta.");
+
+      error: (err: HttpErrorResponse) => {
+
+        console.error('Erro ao cadastrar meta:', err);
+
+        this.errorMessage = this.handleHttpError(err);
+
+        this.cdr.markForCheck();
+
       }
+
     });
+
   }
 
 
-  onClear() {
-    if (this.goalBody.goalForm) {
-      this.goalBody.onClear(this.goalBody.goalForm); // força reset do body
+  // =====================================================
+  // TRATAMENTO DE ERROS HTTP
+  // =====================================================
+
+  private handleHttpError(error: HttpErrorResponse): string {
+
+    const backendMessage = error.error?.message;
+
+    switch (error.status) {
+
+      case 0:
+        return 'Não foi possível conectar ao servidor. Verifique sua conexão e tente novamente.';
+
+      case 400:
+        return backendMessage ||
+          'Os dados informados são inválidos. Verifique os campos e tente novamente.';
+
+      case 404:
+        return backendMessage ||
+          'O recurso solicitado não foi encontrado.';
+
+      case 409:
+        return backendMessage ||
+          'Já existe uma meta cadastrada para esse período.';
+
+      case 429:
+        return backendMessage ||
+          'Muitas solicitações foram realizadas. Aguarde um momento e tente novamente.';
+
+      case 500:
+        return backendMessage ||
+          'Ocorreu um erro interno no servidor ao cadastrar a meta.';
+
+      case 502:
+        return backendMessage ||
+          'O servidor está temporariamente indisponível. Tente novamente mais tarde.';
+
+      default:
+        return backendMessage ||
+          'Não foi possível cadastrar a meta. Tente novamente.';
     }
 
-    // ✅ volta para mês/ano atuais
+  }
+
+
+  // =====================================================
+  // LIMPAR FORMULÁRIO
+  // =====================================================
+
+  onClear(): void {
+
+    if (this.goalmain?.goalForm) {
+
+      this.goalmain.onClear(this.goalmain.goalForm);
+
+    }
+
     this.goal = {
       month: new Date().getMonth() + 1,
       year: new Date().getFullYear(),
       ceiling: 0
     };
+
+    this.errorMessage = null;
+
+    this.cdr.markForCheck();
+
   }
 
-  goHome() {
+
+  // =====================================================
+  // NAVEGAÇÃO
+  // =====================================================
+
+  goHome(): void {
+
     this.navigation.goTo('');
+
   }
+
 }

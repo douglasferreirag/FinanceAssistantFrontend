@@ -12,17 +12,47 @@ import { finalize, Subscription } from 'rxjs';
 
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
-import { Footer } from "../../layouts/footer/footer.js";
+// =========================================
+// COMPONENTES
+// =========================================
+
+import { Footer } from '../../layouts/footer/footer.js';
+
 import { NavigationService } from '../../services/NavigationService.js';
 
 import {
-  ExpenseAnalyzeHistoryBodyComponent,
-  AnalysisType
-} from '../../layouts/bodies/expense-analyzehistory-body/expense-analyzehistory-body.component.js';
 
-import { ExpenseAnalyzeHistoryHeaderComponent } from '../../layouts/headers/expense-analyzehistory-header/expense-analyzehistory-header.component.js';
+  AnalysisType,
+  ExpenseAnalyzeHistoryMainComponent
+} from '../../layouts/mains/expense-analyzehistory-main/expense-analyzehistory-main.component.js';
 
-import { FinancialStrategyResult } from '../../dtos/ai/responses/financial-strategy-result.js';
+import {
+  ExpenseAnalyzeHistoryHeaderComponent
+} from '../../layouts/headers/expense-analyzehistory-header/expense-analyzehistory-header.component.js';
+
+// =========================================
+// DTO
+// =========================================
+
+import {
+  FinancialStrategyResult
+} from '../../dtos/ai/responses/financial-strategy-result.js';
+
+// =========================================
+// EXCEPTIONS
+// =========================================
+
+import {
+  PersonLoadException
+} from '../../exceptions/features/person/person-load.exception.js';
+
+import {
+  ExpenseAnalyzeException
+} from '../../exceptions/features/expense/expense-analyze.exception.js';
+
+import {
+  ErrorHandlerService
+} from '../../exceptions/services/error-handler.service.js';
 
 
 @Component({
@@ -33,7 +63,7 @@ import { FinancialStrategyResult } from '../../dtos/ai/responses/financial-strat
   imports: [
     Footer,
     ExpenseAnalyzeHistoryHeaderComponent,
-    ExpenseAnalyzeHistoryBodyComponent
+    ExpenseAnalyzeHistoryMainComponent
   ],
 
   templateUrl: './expense-analyzehistory.html',
@@ -42,7 +72,6 @@ import { FinancialStrategyResult } from '../../dtos/ai/responses/financial-strat
 
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-
 
 export class ExpenseAnalyzeHistoryComponent implements OnInit {
 
@@ -74,14 +103,16 @@ export class ExpenseAnalyzeHistoryComponent implements OnInit {
   private analysisRequest?: Subscription;
 
 
+  // =========================================
+  // CONSTRUTOR
+  // =========================================
+
   constructor(
     private http: HttpClient,
-
     public navigation: NavigationService,
-
     private cdr: ChangeDetectorRef,
-
-    private destroyRef: DestroyRef
+    private destroyRef: DestroyRef,
+    private errorHandler: ErrorHandlerService
   ) {}
 
 
@@ -105,6 +136,7 @@ export class ExpenseAnalyzeHistoryComponent implements OnInit {
     this.loadingPersons = true;
 
     this.http
+
       .get<string[]>(`${this.API_URL}/persons/names`)
 
       .pipe(
@@ -127,13 +159,31 @@ export class ExpenseAnalyzeHistoryComponent implements OnInit {
 
           this.personsName = persons ?? [];
 
+          this.cdr.markForCheck();
+
         },
 
-        error: (err) => {
+        error: (error) => {
 
-          console.error('Erro ao carregar pessoas', err);
+          const exception = this.errorHandler.handleError(
+            new PersonLoadException(error)
+          );
+
+          this.messages = [
+            {
+              sender: 'bot',
+              text: exception.message
+            }
+          ];
 
           this.personsName = [];
+
+          console.error(
+            'Erro ao carregar pessoas:',
+            exception
+          );
+
+          this.cdr.markForCheck();
 
         }
 
@@ -148,11 +198,17 @@ export class ExpenseAnalyzeHistoryComponent implements OnInit {
 
   private cancelAnalysis(): void {
 
-    this.analysisRequest?.unsubscribe();
+    if (this.analysisRequest) {
 
-    this.analysisRequest = undefined;
+      this.analysisRequest.unsubscribe();
+
+      this.analysisRequest = undefined;
+
+    }
 
     this.loading = false;
+
+    this.cdr.markForCheck();
 
   }
 
@@ -163,15 +219,25 @@ export class ExpenseAnalyzeHistoryComponent implements OnInit {
 
   onAnalysisTypeChange(type: AnalysisType): void {
 
+    if (this.analysisType === type) {
+      return;
+    }
+
+    // CANCELA EVENTUAL ANÁLISE EM ANDAMENTO
+
     this.cancelAnalysis();
+
+    // ATUALIZA A MODALIDADE
 
     this.analysisType = type;
 
+    // LIMPA OS DADOS ANTERIORES
+
     this.selectedPerson = '';
 
-    this.messages = [];
-
     this.analysisResult = null;
+
+    this.messages = [];
 
     this.cdr.markForCheck();
 
@@ -184,9 +250,15 @@ export class ExpenseAnalyzeHistoryComponent implements OnInit {
 
   onPersonSelected(personName: string): void {
 
+    // CANCELA EVENTUAL ANÁLISE EM ANDAMENTO
+
     this.cancelAnalysis();
 
+    // ATUALIZA A PESSOA SELECIONADA
+
     this.selectedPerson = personName;
+
+    // LIMPA RESULTADOS ANTERIORES
 
     this.analysisResult = null;
 
@@ -237,10 +309,13 @@ export class ExpenseAnalyzeHistoryComponent implements OnInit {
 
   onAnalyze(): void {
 
+    // EVITA MÚLTIPLAS REQUISIÇÕES
+
     if (this.loading) {
       return;
     }
 
+    // VALIDAÇÃO DA PESSOA
 
     if (
       this.analysisType === 'INDIVIDUAL' &&
@@ -260,6 +335,9 @@ export class ExpenseAnalyzeHistoryComponent implements OnInit {
 
     }
 
+    // =========================================
+    // PREPARAÇÃO DA ANÁLISE
+    // =========================================
 
     this.loading = true;
 
@@ -274,6 +352,10 @@ export class ExpenseAnalyzeHistoryComponent implements OnInit {
 
     this.cdr.markForCheck();
 
+
+    // =========================================
+    // REQUISIÇÃO AO BACKEND
+    // =========================================
 
     this.analysisRequest = this.http
 
@@ -300,9 +382,16 @@ export class ExpenseAnalyzeHistoryComponent implements OnInit {
 
       .subscribe({
 
+        // =========================================
+        // SUCESSO
+        // =========================================
+
         next: (response) => {
 
-          console.log('RESPOSTA RECEBIDA DO BACKEND:', response);
+          console.log(
+            'RESPOSTA RECEBIDA DO BACKEND:',
+            response
+          );
 
           this.analysisResult = response;
 
@@ -312,40 +401,30 @@ export class ExpenseAnalyzeHistoryComponent implements OnInit {
 
         },
 
-        error: (err) => {
 
-          console.error('Erro ao analisar histórico', err);
+        // =========================================
+        // ERRO
+        // =========================================
 
-          let errorMessage = 'Erro ao analisar histórico de gastos.';
+        error: (error) => {
 
-
-          if (err.status === 429) {
-
-            errorMessage = '⚠️ Limite de acessos à IA atingido. Tente novamente mais tarde.';
-
-          } else if (err.status === 0) {
-
-            errorMessage = '⚠️ Não foi possível conectar ao servidor. Verifique sua conexão.';
-
-          } else if (err.status === 404) {
-
-            errorMessage = '⚠️ Endpoint de análise não encontrado. Verifique a integração com o backend.';
-
-          } else if (err.status === 500) {
-
-            errorMessage = '⚠️ Ocorreu um erro interno durante a análise financeira. Tente novamente mais tarde.';
-
-          }
-
+          const exception = this.errorHandler.handleError(
+            new ExpenseAnalyzeException(error)
+          );
 
           this.messages = [
             {
               sender: 'bot',
-              text: errorMessage
+              text: exception.message
             }
           ];
 
           this.analysisResult = null;
+
+          console.error(
+            'Erro ao analisar histórico financeiro:',
+            exception
+          );
 
           this.cdr.markForCheck();
 
@@ -362,13 +441,21 @@ export class ExpenseAnalyzeHistoryComponent implements OnInit {
 
   onClear(): void {
 
+    // INTERROMPE A REQUISIÇÃO SE ESTIVER EM ANDAMENTO
+
     this.cancelAnalysis();
+
+    // LIMPA MENSAGENS E RESULTADOS
 
     this.messages = [];
 
     this.analysisResult = null;
 
+    // RESTAURA OS FILTROS INICIAIS
+
     this.selectedPerson = '';
+
+    this.analysisType = 'GLOBAL';
 
     this.cdr.markForCheck();
 
@@ -381,7 +468,11 @@ export class ExpenseAnalyzeHistoryComponent implements OnInit {
 
   onGoHome(): void {
 
+    // INTERROMPE EVENTUAL ANÁLISE
+
     this.cancelAnalysis();
+
+    // RETORNA À PÁGINA INICIAL
 
     this.navigation.goTo('');
 

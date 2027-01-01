@@ -1,0 +1,293 @@
+<main>
+
+  <div class="site-body">
+    <div class="content">
+
+      <mat-card class="chatbot-card">
+
+        <mat-card-header>
+          <mat-card-title>
+            Análise do Histórico Financeiro
+          </mat-card-title>
+
+          <mat-card-subtitle>
+            Analise seus gastos e receba recomendações financeiras inteligentes.
+          </mat-card-subtitle>
+        </mat-card-header>
+
+        <mat-card-content>
+
+          <!-- Tipo de análise -->
+          <div class="analysis-options">
+
+            <mat-card
+              class="analysis-option"
+              [class.selected]="analysisType === 'INDIVIDUAL'"
+              [class.disabled]="loading"
+              (click)="!loading && onAnalysisTypeChange('INDIVIDUAL')">
+
+              <mat-card-content>
+                <h3>Análise Individual</h3>
+                <p>Analise os gastos de uma pessoa específica.</p>
+              </mat-card-content>
+
+            </mat-card>
+
+            <mat-card
+              class="analysis-option"
+              [class.selected]="analysisType === 'GLOBAL'"
+              [class.disabled]="loading"
+              (click)="!loading && onAnalysisTypeChange('GLOBAL')">
+
+              <mat-card-content>
+                <h3>Análise Global</h3>
+                <p>Analise o histórico financeiro completo.</p>
+              </mat-card-content>
+
+            </mat-card>
+
+          </div>
+
+          <!-- Seleção de pessoa -->
+          @if (analysisType === 'INDIVIDUAL') {
+
+            <div class="person-selection">
+
+              <mat-form-field appearance="outline">
+                <mat-label>Selecione uma pessoa</mat-label>
+
+                <mat-select
+                  [(value)]="selectedPerson"
+                  [disabled]="loadingPersons || loading"
+                  (selectionChange)="onSelectionChange($event.value)">
+
+                  @if (loadingPersons) {
+                    <mat-option disabled>
+                      Carregando pessoas...
+                    </mat-option>
+                  } @else if (personsName.length === 0) {
+                    <mat-option disabled>
+                      Nenhuma pessoa cadastrada.
+                    </mat-option>
+                  } @else {
+
+                    @for (person of personsName; track person) {
+                      <mat-option [value]="person">
+                        {{ person }}
+                      </mat-option>
+                    }
+
+                  }
+
+                </mat-select>
+              </mat-form-field>
+
+            </div>
+
+          }
+
+          <!-- Carregamento da análise -->
+          @if (loading) {
+
+            <div class="loading-container">
+
+              <p>
+                Aguarde enquanto nossa inteligência artificial analisa os dados financeiros...
+              </p>
+
+              <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+
+            </div>
+
+          }
+
+          <!-- Mensagens -->
+          @for (msg of messages; track $index) {
+
+            @if (msg.sender === 'bot' && !loading) {
+
+              <div class="chat-message bot" role="alert">
+                <p>{{ msg.text }}</p>
+              </div>
+
+            }
+
+          }
+
+          <!-- Resultado da análise -->
+          @if (analysisResult; as result) {
+
+            <div class="analysis-report">
+
+              <!-- Resumo -->
+              <mat-card class="report-section">
+                <mat-card-header>
+                  <mat-card-title>Resumo Financeiro</mat-card-title>
+                </mat-card-header>
+
+                <mat-card-content>
+                  <p>{{ result.summary }}</p>
+                </mat-card-content>
+              </mat-card>
+
+              <!-- Recomendações financeiras -->
+              <mat-card class="report-section">
+                <mat-card-header>
+                  <mat-card-title>Recomendações Financeiras</mat-card-title>
+                </mat-card-header>
+
+                <mat-card-content>
+
+                  @if (result.financialRecommendations?.length) {
+
+                    <ul>
+                      @for (item of result.financialRecommendations; track $index) {
+                        <li>{{ item }}</li>
+                      }
+                    </ul>
+
+                  } @else {
+                    <p>Nenhuma recomendação financeira disponível.</p>
+                  }
+
+                </mat-card-content>
+              </mat-card>
+
+              <!-- Estratégias de economia -->
+              <mat-card class="report-section">
+                <mat-card-header>
+                  <mat-card-title>Estratégias de Economia</mat-card-title>
+                </mat-card-header>
+
+                <mat-card-content>
+
+                  @if (result.savingStrategies?.length) {
+
+                    <ul>
+                      @for (item of result.savingStrategies; track $index) {
+                        <li>{{ item }}</li>
+                      }
+                    </ul>
+
+                  } @else {
+                    <p>Nenhuma estratégia de economia disponível.</p>
+                  }
+
+                </mat-card-content>
+              </mat-card>
+
+              <!-- Ajustes de orçamento -->
+              <mat-card class="report-section">
+                <mat-card-header>
+                  <mat-card-title>Ajustes de Orçamento</mat-card-title>
+                </mat-card-header>
+
+                <mat-card-content>
+
+                  @if (result.budgetAdjustments?.length) {
+
+                    <ul>
+                      @for (item of result.budgetAdjustments; track $index) {
+                        <li>{{ item }}</li>
+                      }
+                    </ul>
+
+                  } @else {
+                    <p>Nenhum ajuste de orçamento disponível.</p>
+                  }
+
+                </mat-card-content>
+              </mat-card>
+
+              <!-- Estratégias para objetivos -->
+              <mat-card class="report-section">
+                <mat-card-header>
+                  <mat-card-title>Estratégias para Objetivos</mat-card-title>
+                </mat-card-header>
+
+                <mat-card-content>
+
+                  @if (result.goalStrategies?.length) {
+
+                    <ul>
+                      @for (item of result.goalStrategies; track $index) {
+                        <li>{{ item }}</li>
+                      }
+                    </ul>
+
+                  } @else {
+                    <p>Nenhuma estratégia para objetivos disponível.</p>
+                  }
+
+                </mat-card-content>
+              </mat-card>
+
+              <!-- Mitigação de riscos -->
+              <mat-card class="report-section">
+                <mat-card-header>
+                  <mat-card-title>Mitigação de Riscos</mat-card-title>
+                </mat-card-header>
+
+                <mat-card-content>
+
+                  @if (result.riskMitigation?.length) {
+
+                    <ul>
+                      @for (item of result.riskMitigation; track $index) {
+                        <li>{{ item }}</li>
+                      }
+                    </ul>
+
+                  } @else {
+                    <p>Nenhuma estratégia de mitigação de riscos disponível.</p>
+                  }
+
+                </mat-card-content>
+              </mat-card>
+
+              <!-- Plano de ação -->
+              <mat-card class="report-section">
+                <mat-card-header>
+                  <mat-card-title>Plano de Ação</mat-card-title>
+                </mat-card-header>
+
+                <mat-card-content>
+
+                  @if (result.actionPlan?.length) {
+
+                    <ul>
+                      @for (item of result.actionPlan; track $index) {
+                        <li>{{ item }}</li>
+                      }
+                    </ul>
+
+                  } @else {
+                    <p>Nenhum plano de ação disponível.</p>
+                  }
+
+                </mat-card-content>
+              </mat-card>
+
+              <!-- Conclusão -->
+              <mat-card class="report-section">
+                <mat-card-header>
+                  <mat-card-title>Conclusão</mat-card-title>
+                </mat-card-header>
+
+                <mat-card-content>
+                  <p>{{ result.conclusion }}</p>
+                </mat-card-content>
+              </mat-card>
+
+            </div>
+
+          }
+
+        </mat-card-content>
+
+      </mat-card>
+
+    </div>
+  </div>
+
+</main>

@@ -1,22 +1,29 @@
-<app-expense-analyzehistory-header
-  (goHome)="onGoHome()"
-  (analyze)="onAnalyze()"
-  (clear)="onClear()">
-</app-expense-analyzehistory-header>
 
-<app-expense-analyzehistory-body
-  [analysisResult]="analysisResult"
-  [messages]="messages"
-  [personsName]="personsName"
-  [loading]="loading"
-  [loadingPersons]="loadingPersons"
-  [selectedPerson]="selectedPerson"
-  [analysisType]="analysisType"
+  <!-- HEADER -->
+  <app-expense-analyzehistory-header
+    (goHome)="onGoHome()"
+    (analyze)="onAnalyze()"
+    (clear)="onClear()">
+  </app-expense-analyzehistory-header>
 
-  (personSelected)="onPersonSelected($event)"
-  (analysisTypeChange)="onAnalysisTypeChange($event)"
-  (analyze)="onAnalyze()"
-  (clearAnalysis)="onClear()">
-</app-expense-analyzehistory-body>
 
-<app-footer></app-footer>
+  <!-- main -->
+  <app-expense-analyzehistory-main
+    [analysisResult]="analysisResult"
+    [messages]="messages"
+    [personsName]="personsName"
+    [loading]="loading"
+    [loadingPersons]="loadingPersons"
+    [selectedPerson]="selectedPerson"
+    [analysisType]="analysisType"
+
+    (personSelected)="onPersonSelected($event)"
+    (analysisTypeChange)="onAnalysisTypeChange($event)"
+    (analyze)="onAnalyze()"
+    (clearAnalysis)="onClear()">
+  </app-expense-analyzehistory-main>
+
+
+  <!-- FOOTER -->
+  <app-footer></app-footer>
+
